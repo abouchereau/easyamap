@@ -167,6 +167,9 @@ class UserRepository extends ServiceEntityRepository
         $allDb = $em->getRepository('App\Entity\Setting')->getAllDatabasesForFarmer($email);         
         $sqlTab = [];    
         $parameters = ['email'=>$email];
+        if ($empty($allDb) || $empty($email)) {
+            return [];
+        }
         foreach($allDb as $db) {
             $sqlTab[] = "select username, CONCAT(lastname, ' ', firstname) as fullname from ".$db['db'].".user where is_active=1";
         }
