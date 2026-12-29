@@ -132,7 +132,7 @@ class SettingRepository extends EntityRepository
             $sqlTab[] = "select '".$db."' as db, '".$ndd."' as nom_domaine, name from ".$db.".setting";
         }
         $sql = implode(" UNION ALL ", $sqlTab);
-        die($sql);
+        //die($sql);
         $stmt = $conn->prepare($sql);   
         $stmt->execute();
         $res = $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -151,7 +151,21 @@ class SettingRepository extends EntityRepository
         $stmt = $conn->prepare($sql);
         $stmt->execute();
         $allDb = $stmt->fetchAll(\PDO::FETCH_COLUMN);
+        $stmt = $conn->prepare("
+            SELECT TABLE_SCHEMA
+            FROM information_schema.COLUMNS
+            WHERE TABLE_NAME = 'farm' AND COLUMN_NAME = 'email'
+        ");
+        $stmt->execute();
+        $dbWithEmail = $stmt->fetchAll(\PDO::FETCH_COLUMN);
+        $allDb = array_intersect($allDb, $dbWithEmail);
+
+        if (empty($allDb)) {
+            return [];
+        }
+
         $sqlTab = [];
+        
         foreach($allDb as $db) {
             $ndd = "";
             foreach ($url2env as $nom_domaine => $env) {
@@ -162,11 +176,11 @@ class SettingRepository extends EntityRepository
             }
             $sqlTab[] = "select '".$db."' as db, '".$ndd."' as nom_domaine ,
 (select name from ".$db.".setting) as name, 
-(select count(*) from ".$db.".farm where email='".$email."') as farmer_is_here";
+(select count(*) from ".$db.".farm where email=:email) as farmer_is_here";
         }
         $sql = "select * from (" . implode(" UNION ALL ", $sqlTab) . ") as subquery where farmer_is_here > 0";
         $stmt = $conn->prepare($sql);   
-        $stmt->execute();
+        $stmt->execute(['email' => $email]);
         $res = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         return $res;
     }

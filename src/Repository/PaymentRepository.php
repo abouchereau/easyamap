@@ -920,7 +920,7 @@ class PaymentRepository extends EntityRepository
                 where p.payment_type in (".\App\Entity\PaymentType::WERO.",".\App\Entity\PaymentType::VIREMENT.")
                 and p.issued_at is not null
                 and p.received_at is " . ($received ? "not null" : "null");
-                if($emails != null) {
+                if ($emails != null) {
                     $sqlPart .= " and f.email IN (".$placeholders.")";
                     $allParameters = array_merge($allParameters, $emails);
                 }
