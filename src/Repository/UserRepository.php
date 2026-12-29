@@ -167,7 +167,7 @@ class UserRepository extends ServiceEntityRepository
         $allDb = $em->getRepository('App\Entity\Setting')->getAllDatabasesForFarmer($email);         
         $sqlTab = [];    
         $parameters = ['email'=>$email];
-        if ($empty($allDb) || $empty($email)) {
+        if ($empty($allDb) || empty($email)) {
             return [];
         }
         foreach($allDb as $db) {
